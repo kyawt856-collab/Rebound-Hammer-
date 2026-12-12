@@ -1,0 +1,10 @@
+{
+  "name": "GI Technology Rebound Hammer",
+  "short_name": "GI Rebound",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F1D35",
+  "theme_color": "#0F1D35",
+  "description": "Offline and online Manual Rebound Hammer field application",
+  "icons": []
+}

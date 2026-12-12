@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F1D35">
+<meta name="description" content="GI Technology Group Manual Rebound Hammer testing guide and calculator">
+<link rel="manifest" href="manifest.webmanifest">
+<title>GI Rebound Hammer</title>
+<style>
+:root{--navy:#0F1D35;--blue:#3FA9F5;--orange:#F7931E;--white:#fff;--panel:#172943;--muted:#a9bbd0;--line:#2b4260;--green:#25b985}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:76px}
+header{position:sticky;top:0;z-index:5;background:#10213b;border-bottom:1px solid var(--line);padding:14px 16px}
+header strong{display:block;font-size:17px}header small{color:var(--muted)}
+main{max-width:760px;margin:auto;padding:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:0 0 13px}
+h2{font-size:18px;color:#8ed0ff;margin:0 0 10px}h3{font-size:15px;color:#8ed0ff;margin:15px 0 8px}
+p,li{color:#c0cddd;line-height:1.5}.muted{color:var(--muted);font-size:13px}
+label{display:block;color:#c0cddd;font-size:13px;margin:9px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#0e1c31;color:white;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.readings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.readings input{text-align:center;padding:9px 3px}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:#07182a;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:#263d5c;color:white;border:1px solid var(--line)}button.orange{background:var(--orange);color:#241606}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;overflow:auto;background:#101f36;border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-width:68px;border-radius:0;background:transparent;color:var(--muted);padding:10px 4px;font-size:12px}nav button.active{color:var(--orange);background:#1a2e4a}
+.view{display:none}.view.active{display:block}.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{background:#0e1c31;border:1px solid var(--line);padding:12px;border-radius:10px}.stat small{display:block;color:var(--muted)}.stat b{font-size:20px;color:#8ed0ff}
+.notice{padding:11px;border-left:3px solid var(--orange);background:#382d1d;border-radius:7px;color:#f7d9ad;font-size:13px;margin:10px 0}
+.good{border-left-color:var(--green);background:#15382f;color:#b9f2dc}
+.status{display:inline-block;padding:4px 9px;border-radius:20px;font-size:12px;background:#263d5c;color:#d9eaff}.status.online{background:#174a3b;color:#a9f1d6}
+.record{padding:11px;border:1px solid var(--line);border-radius:9px;margin:8px 0}.record b{color:#8ed0ff}.hidden{display:none}
+canvas{width:100%;height:170px;background:#0e1c31;border-radius:9px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+@media(min-width:600px){.grid.three{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><strong>GI TECHNOLOGY GROUP</strong><small>Manual Rebound Hammer • Offline & Online</small><div style="margin-top:7px"><span id="net" class="status">Checking connection…</span> <span id="syncstate" class="status">Not synced</span></div></header>
+<main>
+<section id="home" class="view active">
+ <div class="card"><h2>Manual Rebound Hammer</h2><p>Engineering field tool for rebound number recording, basic calculations, technical reference and test record management.</p><div class="notice">Important: rebound number indicates surface hardness. Any estimated compressive strength is indicative only and must use an approved conversion curve or project-specific correlation.</div><div class="grid"><div><span class="muted">Impact energy</span><br><b>2.207 J*</b></div><div><span class="muted">Typical range</span><br><b>10–60 MPa*</b></div><div><span class="muted">Anvil reference</span><br><b>80 ± 2*</b></div><div><span class="muted">Test readings</span><br><b>Up to 16</b></div></div><p class="muted">*Confirm these values against the exact instrument model and its manual.</p></div>
+ <div class="card"><h2>Application status</h2><p id="storageInfo">Local database ready check…</p><p id="pendingInfo" class="muted"></p><button class="secondary" onclick="show('settings')">Configure cloud sync</button></div>
+</section>
+<section id="test" class="view">
+ <div class="card"><h2>New Test Record</h2>
+ <div class="grid"><div><label>Project / Site</label><input id="project" placeholder="Project name"></div><div><label>Test area / Member</label><input id="area" placeholder="Column C1 / Beam B1"></div></div>
+ <div class="grid"><div><label>Test date</label><input id="date" type="date"></div><div><label>Instrument model / ID</label><input id="instrument" placeholder="HT-225J / Serial"></div></div>
+ <div class="grid"><div><label>Standard / Curve</label><select id="standard"><option value="ASTM C805/C805M">ASTM C805/C805M</option><option value="BS EN 12504-2">BS EN 12504-2</option><option value="JGJ/T 23">JGJ/T 23</option><option value="Project-specific">Project-specific</option></select></div><div><label>Impact direction</label><select id="direction"><option>Horizontal</option><option>Upward</option><option>Downward</option></select></div></div>
+ <label>Rebound readings (R1–R16)</label><div class="readings" id="readingInputs"></div>
+ <div class="actions"><button class="secondary" onclick="sample()">Sample data</button><button class="secondary" onclick="clearReadings()">Clear readings</button></div>
+ <h3>Calculation summary</h3><div class="statgrid"><div class="stat"><small>Entered readings</small><b id="count">0</b></div><div class="stat"><small>Mean rebound number</small><b id="mean">—</b></div></div>
+ <label>Notes / surface condition</label><textarea id="notes" rows="3" placeholder="Surface preparation, moisture, carbonation, observations…"></textarea>
+ <div class="notice">This version calculates the arithmetic mean of entered readings. It does not apply unsupported angle, surface or carbonation corrections, and does not convert ASTM/BS EN rebound numbers directly to MPa.</div>
+ <div class="actions"><button onclick="saveTest()">Save record offline</button><button class="orange" onclick="exportCurrent()">Export JSON</button></div>
+ </div>
+</section>
+<section id="records" class="view"><div class="card"><h2>Saved Test Records</h2><p class="muted">Records are stored on this device first. When configured, sync can upload them to your cloud database.</p><div id="recordList"></div><div class="actions"><button class="secondary" onclick="exportAll()">Export all JSON</button><button class="secondary" onclick="refreshRecords()">Refresh</button></div></div></section>
+<section id="guide" class="view">
+ <div class="card"><h2>Testing Procedure</h2><ol><li>Verify the rebound hammer on the specified steel test anvil.</li><li>Select representative test areas and prepare a clean, suitable surface.</li><li>Hold the instrument perpendicular to the test surface.</li><li>Take readings in accordance with the selected standard and instrument manual.</li><li>Record all readings, test direction, member, surface condition and instrument details.</li><li>Apply only corrections and conversion relationships permitted by the governing standard or validated project procedure.</li><li>For important structural decisions, correlate with core strength or other appropriate tests.</li></ol></div>
+ <div class="card"><h2>Standards – key distinction</h2><h3>ASTM C805/C805M</h3><p>Determines rebound number of hardened concrete. Do not treat rebound number as a direct compressive-strength result without an established correlation.</p><h3>BS EN 12504-2</h3><p>Provides a method for determining rebound number. Strength assessment requires suitable correlation and interpretation.</p><h3>JGJ/T 23</h3><p>Includes procedures and conversion relationships within its defined scope. Use the current official edition and confirm applicability to the concrete and hammer used.</p></div>
+</section>
+<section id="settings" class="view">
+ <div class="card"><h2>Supabase Cloud Setup</h2><p>Offline recording works without an account. For online sync, create a Supabase project, run the supplied SQL schema, and enter your project credentials below.</p>
+ <label>Supabase Project URL</label><input id="supabaseUrl" placeholder="https://your-project.supabase.co">
+ <label>Supabase anon / publishable key</label><textarea id="supabaseKey" rows="3" placeholder="Paste your Supabase publishable (anon) key"></textarea>
+ <div class="actions"><button onclick="saveSettings()">Save settings</button><button class="secondary" onclick="testConnection()">Test connection</button></div>
+ <div id="cloudMsg" class="muted" style="margin-top:9px"></div></div>
+ <div class="card"><h2>Account</h2><p class="muted">Create an account or sign in to sync records securely to your own user account.</p>
+ <label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+ <label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+ <div class="actions"><button onclick="signUp()">Create account</button><button class="secondary" onclick="signIn()">Sign in</button></div>
+ <p id="authMsg" class="muted" style="margin-top:9px">Not signed in.</p><button class="secondary" onclick="signOut()">Sign out</button>
+ <button class="orange" style="width:100%;margin-top:12px" onclick="syncNow()">Sync pending records now</button>
+ </div>
+ <div class="card"><h2>Privacy & data</h2><p>Records are stored in this browser's IndexedDB first. Cloud sync requires an authenticated account and uses Row Level Security so each user can access only their own records. Never enter a Supabase service_role key in this app.</p></div>
+</section>
+<footer>GI Technology Group Co., Ltd. • Engineering • Testing • Measurement</footer>
+</main>
+<nav>
+<button class="active" data-view="home" onclick="show('home')">⌂<br>Home</button>
+<button data-view="test" onclick="show('test')">＋<br>New Test</button>
+<button data-view="records" onclick="show('records')">▤<br>Records</button>
+<button data-view="guide" onclick="show('guide')">▣<br>Guide</button>
+<button data-view="settings" onclick="show('settings')">⚙<br>Settings</button>
+</nav>
+<script>
+const DB='gi_rebound_db', STORE='tests', SETTINGS='gi_rebound_cloud';
+let db;
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});};r.onsuccess=()=>{db=r.result;resolve(db)};r.onerror=()=>reject(r.error)})}
+function allRecords(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
+function putRecord(x){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).put(x);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error)})}
+function getById(id){return new Promise(resolve=>{const r=db.transaction(STORE).objectStore(STORE).get(id);r.onsuccess=()=>resolve(r.result)})}
+function readings(){return [...document.querySelectorAll('.reading')].map(x=>x.value.trim()===''?null:Number(x.value)).filter(x=>x!==null&&Number.isFinite(x))}
+function calc(){const a=readings();document.getElementById('count').textContent=a.length;document.getElementById('mean').textContent=a.length?(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1):'—'}
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===id));if(id==='records')refreshRecords();window.scrollTo(0,0)}
+function makeInputs(){const p=document.getElementById('readingInputs');for(let i=1;i<=16;i++){const x=document.createElement('input');x.type='number';x.min='0';x.max='100';x.step='0.1';x.placeholder='R'+i;x.className='reading';x.addEventListener('input',calc);p.appendChild(x)}}
+function sample(){[38,41,39,42,40,37,43,39,40,41,38,42,40,39,41,40].forEach((v,i)=>document.querySelectorAll('.reading')[i].value=v);calc()}
+function clearReadings(){document.querySelectorAll('.reading').forEach(x=>x.value='');calc()}
+function collect(){const vals=readings();return {id:crypto.randomUUID(),project:val('project'),area:val('area'),date:val('date'),instrument:val('instrument'),standard:val('standard'),direction:val('direction'),readings:vals,readingCount:vals.length,mean:vals.length?Number((vals.reduce((s,v)=>s+v,0)/vals.length).toFixed(2)):null,notes:val('notes'),createdAt:new Date().toISOString(),synced:false}}
+function val(id){return document.getElementById(id).value}
+async function saveTest(){const x=collect();if(!x.project||!x.area){alert('Please enter Project / Site and Test area / Member.');return}if(x.readings.length<1){alert('Please enter at least one rebound reading.');return}await putRecord(x);alert('Saved on this device.');refreshRecords();updateStatus();show('records')}
+async function refreshRecords(){if(!db)return;const xs=(await allRecords()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));const p=document.getElementById('recordList');p.innerHTML='';if(!xs.length){p.textContent='No records saved yet.';return}xs.forEach(x=>{const d=document.createElement('div');d.className='record';const title=document.createElement('b');title.textContent=x.project+' – '+x.area;const info=document.createElement('p');info.className='muted';info.textContent=(x.date||'No date')+' • '+x.readingCount+' readings • Mean R '+(x.mean??'—')+' • '+(x.synced?'Cloud synced':'Pending sync');const btn=document.createElement('button');btn.className='secondary';btn.textContent='Export record';btn.onclick=()=>download(JSON.stringify(x,null,2),'GI-Rebound-'+x.id+'.json','application/json');d.append(title,info,btn);p.appendChild(d)})}
+function download(data,name,type){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+async function exportCurrent(){download(JSON.stringify(collect(),null,2),'GI-Rebound-current.json','application/json')}
+async function exportAll(){download(JSON.stringify(await allRecords(),null,2),'GI-Rebound-records.json','application/json')}
+function config(){try{return JSON.parse(localStorage.getItem(SETTINGS)||'{}')}catch{return {}}}
+function session(){try{return JSON.parse(localStorage.getItem('gi_rebound_session')||'null')}catch{return null}}
+function saveSession(s){if(s)localStorage.setItem('gi_rebound_session',JSON.stringify(s));else localStorage.removeItem('gi_rebound_session');showAuthState()}
+function saveSettings(){localStorage.setItem(SETTINGS,JSON.stringify({url:val('supabaseUrl').trim().replace(/\/$/,''),key:val('supabaseKey').trim()}));document.getElementById('cloudMsg').textContent='Project settings saved on this device.';updateStatus()}
+function loadSettings(){const c=config();document.getElementById('supabaseUrl').value=c.url||'';document.getElementById('supabaseKey').value=c.key||'';showAuthState()}
+function apiHeaders(token){const c=config();return {'apikey':c.key,'Authorization':'Bearer '+(token||c.key),'Content-Type':'application/json'}}
+async function authRequest(path,body){const c=config();if(!c.url||!c.key)throw new Error('Save your Supabase project URL and publishable/anon key first.');const r=await fetch(c.url+'/auth/v1/'+path,{method:'POST',headers:apiHeaders(),body:JSON.stringify(body)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.msg||data.message||data.error_description||data.error||('HTTP '+r.status));return data}
+function showAuthState(){const s=session();const el=document.getElementById('authMsg');if(el)el.textContent=s&&s.user?'Signed in as '+s.user.email:'Not signed in. Sign in to enable cloud sync.'}
+async function signUp(){try{const email=val('authEmail').trim(),password=val('authPassword');if(!email||password.length<6)throw new Error('Enter a valid email and a password of at least 6 characters.');const d=await authRequest('signup',{email,password});if(d.access_token)saveSession(d);document.getElementById('authMsg').textContent=d.access_token?'Account created and signed in.':'Signup submitted. Check your email to confirm the account, then sign in.'}catch(e){document.getElementById('authMsg').textContent=e.message}}
+async function signIn(){try{const email=val('authEmail').trim(),password=val('authPassword');const d=await authRequest('token?grant_type=password',{email,password});saveSession(d);document.getElementById('authMsg').textContent='Signed in as '+d.user.email+'.'}catch(e){document.getElementById('authMsg').textContent=e.message}}
+function signOut(){saveSession(null);document.getElementById('authMsg').textContent='Signed out. Offline records remain on this device.'}
+async function refreshSession(){const s=session(),c=config();if(!s||!s.refresh_token||!c.url||!c.key)return s; if(s.expires_at && Date.now()/1000 < s.expires_at-60)return s;try{const d=await authRequest('token?grant_type=refresh_token',{refresh_token:s.refresh_token});saveSession(d);return d}catch(e){saveSession(null);return null}}
+async function testConnection(){saveSettings();const c=config();if(!c.url||!c.key){document.getElementById('cloudMsg').textContent='Enter both project URL and publishable/anon key.';return}try{const r=await fetch(c.url+'/auth/v1/health',{headers:{apikey:c.key}});document.getElementById('cloudMsg').textContent=r.ok?'Supabase Auth endpoint is reachable. Sign in to test authenticated database access.':'Connection returned HTTP '+r.status+'. Check project URL and key.'}catch(e){document.getElementById('cloudMsg').textContent='Could not connect: '+e.message}}
+async function syncNow(){const c=config();if(!navigator.onLine){alert('No internet connection. Records remain saved offline.');return}if(!c.url||!c.key){alert('Configure Supabase URL and publishable/anon key first.');show('settings');return}let s=await refreshSession();if(!s||!s.access_token){alert('Please sign in to your Supabase account before syncing.');show('settings');return}const xs=(await allRecords()).filter(x=>!x.synced);if(!xs.length){alert('No pending records to sync.');return}let ok=0;for(const x of xs){const payload={id:x.id,user_id:s.user.id,project:x.project,area:x.area,test_date:x.date||null,instrument:x.instrument,standard:x.standard,direction:x.direction,readings:x.readings,reading_count:x.readingCount,mean_rebound:x.mean,notes:x.notes,created_at:x.createdAt};try{const r=await fetch(c.url+'/rest/v1/rebound_tests?on_conflict=id',{method:'POST',headers:{...apiHeaders(s.access_token),Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(payload)});if(!r.ok){const msg=await r.text();throw new Error('HTTP '+r.status+' '+msg)}x.synced=true;await putRecord(x);ok++}catch(e){document.getElementById('cloudMsg').textContent='Sync stopped: '+e.message;break}}if(ok)document.getElementById('cloudMsg').textContent=ok+' of '+xs.length+' records synced to your account.';updateStatus();refreshRecords()}
+function updateStatus(){const n=document.getElementById('net');n.textContent=navigator.onLine?'Online':'Offline';n.classList.toggle('online',navigator.onLine);if(db){allRecords().then(xs=>{const p=xs.filter(x=>!x.synced).length;document.getElementById('pendingInfo').textContent=p+' record(s) waiting to sync.';document.getElementById('syncstate').textContent=p?p+' pending':'Up to date';document.getElementById('storageInfo').textContent='Local IndexedDB is active. Your test records are saved on this device.'})}}
+window.addEventListener('online',updateStatus);window.addEventListener('offline',updateStatus);
+(async()=>{makeInputs();document.getElementById('date').value=new Date().toISOString().slice(0,10);loadSettings();try{await openDB();updateStatus();refreshRecords()}catch(e){document.getElementById('storageInfo').textContent='Local database error: '+e.message}if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn)})();
+</script>
+</body></html>
